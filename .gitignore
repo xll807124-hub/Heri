@@ -1,0 +1,16 @@
+# Local state and generated files
+.remote-inspect/
+*.log
+*.lock.stale-*
+__pycache__/
+*.py[cod]
+.venv/
+.local/
+node_modules/
+dist/
+
+# Private environment settings
+.env
+.env.*
+!.env.example
+!.env.*.example

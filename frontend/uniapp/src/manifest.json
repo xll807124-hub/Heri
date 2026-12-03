@@ -1,0 +1,8 @@
+{
+  "name": "栖禾",
+  "appid": "",
+  "description": "如禾栖于静处，自然柔和。",
+  "versionName": "0.1.0",
+  "versionCode": "1",
+  "mp-weixin": { "appid": "", "setting": { "urlCheck": true } }
+}

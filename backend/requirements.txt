@@ -1,0 +1,10 @@
+asgiref==3.13.0
+Django==5.2.8
+djangorestframework==3.16.1
+gunicorn==23.0.0
+packaging==26.4
+psycopg==3.2.12
+psycopg-binary==3.2.12
+redis==7.1.0
+sqlparse==0.6.1
+typing_extensions==4.16.0

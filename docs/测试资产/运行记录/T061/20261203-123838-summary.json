@@ -1,0 +1,66 @@
+{
+  "run_id": "20261203-123838",
+  "environment": "local Compose + Windows Vue/Edge",
+  "results": [
+    {
+      "id": "A-phone-edges",
+      "exit_code": 1,
+      "result": "FAIL",
+      "log": "D:\\project\\demo\\docs\\测试资产\\运行记录\\T061\\20261203-123838-A-phone-edges.log"
+    },
+    {
+      "id": "ABC-backend",
+      "exit_code": 0,
+      "result": "PASS",
+      "log": "D:\\project\\demo\\docs\\测试资产\\运行记录\\T061\\20261203-123838-ABC-backend.log"
+    },
+    {
+      "id": "B-http",
+      "exit_code": 0,
+      "result": "PASS",
+      "log": "D:\\project\\demo\\docs\\测试资产\\运行记录\\T061\\20261203-123838-B-http.log"
+    },
+    {
+      "id": "C-http",
+      "exit_code": 0,
+      "result": "PASS",
+      "log": "D:\\project\\demo\\docs\\测试资产\\运行记录\\T061\\20261203-123838-C-http.log"
+    },
+    {
+      "id": "C-points",
+      "exit_code": 0,
+      "result": "PASS",
+      "log": "D:\\project\\demo\\docs\\测试资产\\运行记录\\T061\\20261203-123838-C-points.log"
+    },
+    {
+      "id": "ABC-vue-unit",
+      "exit_code": 0,
+      "result": "PASS",
+      "log": "D:\\project\\demo\\docs\\测试资产\\运行记录\\T061\\20261203-123838-ABC-vue-unit.log"
+    },
+    {
+      "id": "A-consumer-edge",
+      "exit_code": 0,
+      "result": "PASS",
+      "log": "D:\\project\\demo\\docs\\测试资产\\运行记录\\T061\\20261203-123838-A-consumer-edge.log"
+    },
+    {
+      "id": "A-staff-edge",
+      "exit_code": 0,
+      "result": "PASS",
+      "log": "D:\\project\\demo\\docs\\测试资产\\运行记录\\T061\\20261203-123838-A-staff-edge.log"
+    },
+    {
+      "id": "B-edge",
+      "exit_code": 0,
+      "result": "PASS",
+      "log": "D:\\project\\demo\\docs\\测试资产\\运行记录\\T061\\20261203-123838-B-edge.log"
+    },
+    {
+      "id": "C-edge",
+      "exit_code": 0,
+      "result": "PASS",
+      "log": "D:\\project\\demo\\docs\\测试资产\\运行记录\\T061\\20261203-123838-C-edge.log"
+    }
+  ]
+}

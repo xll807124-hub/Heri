@@ -1,0 +1,10 @@
+# 红蓝演练审计快照；SHA-256；只标识读取时的文件内容，不代表测试通过。
+# captured_at=2026-12-02T17:34:09+08:00
+b25d4bbfcd712549a070ec6f23a72d013b41a01ee00b1bfac0a6cd9d45ba8b4b  docs/研发实施计划.md
+3862350ce49d22d5972df9ad5099bf2bc2d829bb3f3319aa4bbdfd5297ab4463  docs/开发提示词/任务领取规则.md
+7ee6618299a03a59aa7c9934321fe7af3ec8aeca3002b56c30a25df9a6eb0e23  docs/本地开发与分批验收执行计划-V3.md
+61a9db9fbb2a2d42dd08956d291ac29e9f2a98fc1afa5690b770974bf5798766  docs/T025-A-openapi.yaml
+18dfcf9fe7c316a753add716261e54a4eeaa061dd896be61413bd15f01d8a7ad  backend/identity/phone.py
+69a631348608a43d7966be17c8863878381c66ad668201c395166d667343b1e8  backend/identity/test_phone.py
+ea92037a1aec92b58196425604e8b7f3d83325f55b9acc8681b28b2512cd9bdb  docs/测试资产/T043-L1独立验证记录.md
+26606ef120dc422a0979020a5d257ec9a14addbb0cce2bd1bfb6f3d1c7990406  任务状态.json

@@ -1,0 +1,32 @@
+services:
+  app:
+    build: .
+    environment:
+      APP_ENV: development
+      DATABASE_URL: postgresql://demo:demo@db:5432/demo
+      REDIS_URL: redis://redis:6379/0
+    expose:
+      - "8000"
+    depends_on:
+      - db
+      - redis
+  edge:
+    image: nginx:1.27-alpine
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - app
+  db:
+    image: postgres:17.6
+    environment:
+      POSTGRES_DB: demo
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: demo
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+  redis:
+    image: redis:7.4.6-alpine
+volumes:
+  pgdata:

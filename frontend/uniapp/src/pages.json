@@ -1,0 +1,13 @@
+{
+  "pages": [
+    { "path": "pages/index/index", "style": { "navigationBarTitleText": "栖禾" } },
+    { "path": "pages/catalog/index", "style": { "navigationBarTitleText": "选物" } },
+    { "path": "pages/product/index", "style": { "navigationBarTitleText": "商品详情" } },
+    { "path": "pages/login/index", "style": { "navigationBarTitleText": "登录" } },
+    { "path": "pages/addresses/index", "style": { "navigationBarTitleText": "收货地址" } },
+    { "path": "pages/account/index", "style": { "navigationBarTitleText": "隐私与账号" } },
+    { "path": "pages/cart/index", "style": { "navigationBarTitleText": "购物车" } },
+    { "path": "pages/profile/index", "style": { "navigationBarTitleText": "我的" } }
+  ],
+  "globalStyle": { "navigationBarBackgroundColor": "#f8f7f3", "navigationBarTextStyle": "black", "backgroundColor": "#f8f7f3" }
+}

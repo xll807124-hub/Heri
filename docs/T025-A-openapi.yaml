@@ -1,0 +1,147 @@
+openapi: 3.0.3
+info:
+  title: A 切片账号、地址与员工权限契约
+  version: 0.3.1
+  description: 2026-12-02 通用手机号密码及短信验证码登录契约；0.3.1 补 SET_PASSWORD 未授权 401，新增响应待前端核对；后端实现与独立测试另验。
+servers:
+  - url: /api/v1
+paths:
+  /auth/phone/codes:
+    post:
+      operationId: requestPhoneCode
+      description: LOGIN 用于登录，SET_PASSWORD 须提交与手机号匹配的消费者 Bearer 会话；不泄露账号是否存在。短信结果未知时不得告知已送达；按手机号、设备和来源限流。
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [phone, purpose], additionalProperties: false, properties: { phone: { $ref: '#/components/schemas/MainlandPhone' }, purpose: { type: string, enum: [LOGIN, SET_PASSWORD] } } } } } }
+      responses: { '202': { description: 请求已受理，不保证短信已送达, content: { application/json: { schema: { $ref: '#/components/schemas/PhoneCodeResponse' } } } }, '401': { $ref: '#/components/responses/Error' }, '409': { $ref: '#/components/responses/Error' }, '422': { $ref: '#/components/responses/Error' }, '429': { $ref: '#/components/responses/Error' }, '503': { $ref: '#/components/responses/Error' } }
+  /auth/phone/sessions:
+    post:
+      operationId: createPhoneSession
+      description: 验证码单次消费；同幂等键重放返回已提交的同一会话。
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [phone, code], additionalProperties: false, properties: { phone: { $ref: '#/components/schemas/MainlandPhone' }, code: { type: string, pattern: '^[0-9]{6}$' } } } } } }
+      responses: { '201': { description: 会话已创建, content: { application/json: { schema: { $ref: '#/components/schemas/SessionResponse' } } } }, '401': { $ref: '#/components/responses/Error' }, '409': { $ref: '#/components/responses/Error' }, '422': { $ref: '#/components/responses/Error' }, '429': { $ref: '#/components/responses/Error' } }
+  /auth/phone/password-sessions:
+    post:
+      operationId: createPhonePasswordSession
+      description: 已设置密码的同一本地消费者账号登录；失败统一返回 INVALID_CREDENTIALS，不透露账号是否存在。同键同请求重放返回原会话，同键异请求冲突。
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [phone, password], additionalProperties: false, properties: { phone: { $ref: '#/components/schemas/MainlandPhone' }, password: { type: string, minLength: 8, maxLength: 128, format: password } } } } } }
+      responses: { '201': { description: 会话已创建, content: { application/json: { schema: { $ref: '#/components/schemas/SessionResponse' } } } }, '401': { $ref: '#/components/responses/Error' }, '409': { $ref: '#/components/responses/Error' }, '422': { $ref: '#/components/responses/Error' }, '429': { $ref: '#/components/responses/Error' } }
+  /auth/phone/sessions/revoke:
+    post:
+      operationId: revokePhoneSession
+      security: [{ consumerBearer: [] }]
+      description: 撤销当前消费者会话；撤销提交后令牌不再可用。
+      responses: { '204': { description: 当前会话已撤销 }, '401': { $ref: '#/components/responses/Error' } }
+  /me/password:
+    put:
+      operationId: setPhonePassword
+      security: [{ consumerBearer: [] }]
+      description: 已登录消费者用一次性 SET_PASSWORD 短信验证码设置或重置密码；提交后撤销其他消费者会话。
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [code, password], additionalProperties: false, properties: { code: { type: string, pattern: '^[0-9]{6}$' }, password: { type: string, minLength: 8, maxLength: 128, format: password } } } } } }
+      responses: { '204': { description: 密码已更新 }, '401': { $ref: '#/components/responses/Error' }, '409': { $ref: '#/components/responses/Error' }, '422': { $ref: '#/components/responses/Error' }, '429': { $ref: '#/components/responses/Error' } }
+  /me:
+    get:
+      operationId: getMe
+      security: [{ consumerBearer: [] }]
+      responses: { '200': { description: 当前消费者, content: { application/json: { schema: { type: object, required: [data, request_id], properties: { data: { $ref: '#/components/schemas/User' }, request_id: { type: string } } } } } }, '401': { $ref: '#/components/responses/Error' } }
+  /me/addresses:
+    get:
+      operationId: listAddresses
+      security: [{ consumerBearer: [] }]
+      parameters: [{ $ref: '#/components/parameters/Page' }, { $ref: '#/components/parameters/PageSize' }]
+      responses: { '200': { description: 本人地址分页, content: { application/json: { schema: { $ref: '#/components/schemas/AddressListResponse' } } } }, '401': { $ref: '#/components/responses/Error' } }
+    post:
+      operationId: createAddress
+      security: [{ consumerBearer: [] }]
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/AddressInput' } } } }
+      responses: { '201': { description: 已创建, content: { application/json: { schema: { $ref: '#/components/schemas/AddressResponse' } } } }, '401': { $ref: '#/components/responses/Error' }, '409': { $ref: '#/components/responses/Error' }, '422': { $ref: '#/components/responses/Error' } }
+  /me/addresses/{id}:
+    parameters: [{ $ref: '#/components/parameters/AddressId' }]
+    get:
+      operationId: getAddress
+      security: [{ consumerBearer: [] }]
+      responses: { '200': { description: 本人地址, content: { application/json: { schema: { $ref: '#/components/schemas/AddressResponse' } } } }, '404': { $ref: '#/components/responses/Error' } }
+    patch:
+      operationId: updateAddress
+      security: [{ consumerBearer: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/AddressPatch' } } } }
+      responses: { '200': { description: 新版本地址, content: { application/json: { schema: { $ref: '#/components/schemas/AddressResponse' } } } }, '404': { $ref: '#/components/responses/Error' }, '409': { $ref: '#/components/responses/Error' } }
+    delete:
+      operationId: deleteAddress
+      security: [{ consumerBearer: [] }]
+      parameters: [{ $ref: '#/components/parameters/Version' }, { $ref: '#/components/parameters/IdempotencyKey' }]
+      responses: { '204': { description: 已删除 }, '404': { $ref: '#/components/responses/Error' }, '409': { $ref: '#/components/responses/Error' } }
+  /me/addresses/{id}/default:
+    parameters: [{ $ref: '#/components/parameters/AddressId' }]
+    put:
+      operationId: setDefaultAddress
+      security: [{ consumerBearer: [] }]
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [version], additionalProperties: false, properties: { version: { type: integer, minimum: 1 } } } } } }
+      responses: { '200': { description: 新版本地址, content: { application/json: { schema: { $ref: '#/components/schemas/AddressResponse' } } } }, '409': { $ref: '#/components/responses/Error' } }
+  /me/deletion-requests:
+    post:
+      operationId: requestAccountDeletion
+      security: [{ consumerBearer: [] }]
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody: { content: { application/json: { schema: { type: object, additionalProperties: false, properties: { reason: { type: string, maxLength: 500 } } } } } }
+      responses: { '202': { description: 仅表示申请已受理, content: { application/json: { schema: { $ref: '#/components/schemas/DeletionResponse' } } } }, '409': { $ref: '#/components/responses/Error' } }
+  /me/deletion-requests/{id}:
+    get:
+      operationId: getAccountDeletion
+      security: [{ consumerBearer: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { description: 申请状态, content: { application/json: { schema: { $ref: '#/components/schemas/DeletionResponse' } } } }, '404': { $ref: '#/components/responses/Error' } }
+  /staff/sessions:
+    post:
+      operationId: createStaffSession
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [account, password], additionalProperties: false, properties: { account: { type: string, minLength: 1, maxLength: 150 }, password: { type: string, minLength: 1, format: password } } } } } }
+      responses: { '201': { description: 独立员工会话, content: { application/json: { schema: { $ref: '#/components/schemas/SessionResponse' } } } }, '401': { $ref: '#/components/responses/Error' }, '429': { $ref: '#/components/responses/Error' } }
+  /staff/me:
+    get:
+      operationId: getStaffMe
+      security: [{ staffBearer: [] }]
+      responses: { '200': { description: 当前授权快照，仅供展示, content: { application/json: { schema: { type: object, properties: { data: { type: object, properties: { id: { type: string }, permissions: { type: array, items: { $ref: '#/components/schemas/Grant' } } } }, request_id: { type: string } } } } } }, '401': { $ref: '#/components/responses/Error' } }
+  /staff/grants/{id}:
+    put:
+      operationId: updateStaffGrant
+      security: [{ staffBearer: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }, { $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [active, version], additionalProperties: false, properties: { active: { type: boolean }, version: { type: integer, minimum: 1 } } } } } }
+      responses: { '200': { description: 授权新版本, content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/Grant' }, request_id: { type: string } } } } } }, '403': { $ref: '#/components/responses/Error' }, '409': { $ref: '#/components/responses/Error' } }
+  /staff/audit:
+    get:
+      operationId: listAudit
+      security: [{ staffBearer: [] }]
+      parameters: [{ $ref: '#/components/parameters/Page' }, { $ref: '#/components/parameters/PageSize' }]
+      responses: { '200': { description: 脱敏审计分页 }, '403': { $ref: '#/components/responses/Error' } }
+components:
+  securitySchemes:
+    consumerBearer: { type: http, scheme: bearer }
+    staffBearer: { type: http, scheme: bearer }
+  parameters:
+    IdempotencyKey: { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 1, maxLength: 128 } }
+    Page: { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+    PageSize: { name: page_size, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+    AddressId: { name: id, in: path, required: true, schema: { type: string } }
+    Version: { name: version, in: query, required: true, schema: { type: integer, minimum: 1 } }
+  responses:
+    Error: { description: 业务错误, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  schemas:
+    Error: { type: object, required: [code, message, request_id], properties: { code: { type: string }, message: { type: string }, request_id: { type: string }, details: { type: object } } }
+    User: { type: object, required: [id, status], properties: { id: { type: string }, status: { type: string, enum: [ACTIVE, DISABLED, DELETED] } } }
+    MainlandPhone: { type: string, pattern: '^1[3-9][0-9]{9}$', description: 11 位中国大陆手机号，服务端规范化为 +86 格式 }
+    PhoneCodeResponse: { type: object, required: [data, request_id], properties: { data: { type: object, required: [retry_after_seconds, expires_in_seconds], properties: { retry_after_seconds: { type: integer, minimum: 0 }, expires_in_seconds: { type: integer, minimum: 0 } } }, request_id: { type: string } } }
+    SessionResponse: { type: object, required: [data, request_id], properties: { data: { type: object, required: [access_token, expires_at], properties: { access_token: { type: string }, expires_at: { type: string, format: date-time }, user: { $ref: '#/components/schemas/User' }, employee: { type: object, properties: { id: { type: string } } } } }, request_id: { type: string } } }
+    AddressInput: { type: object, required: [recipient, phone, region_code, detail, is_default], additionalProperties: false, properties: { recipient: { type: string, minLength: 1, maxLength: 100 }, phone: { type: string, pattern: '^1[3-9][0-9]{9}$' }, region_code: { type: string, minLength: 1, maxLength: 20 }, detail: { type: string, minLength: 1, maxLength: 500 }, is_default: { type: boolean } } }
+    AddressPatch: { type: object, required: [version], additionalProperties: false, properties: { version: { type: integer, minimum: 1 }, recipient: { type: string, minLength: 1, maxLength: 100 }, phone: { type: string, pattern: '^1[3-9][0-9]{9}$' }, region_code: { type: string, minLength: 1, maxLength: 20 }, detail: { type: string, minLength: 1, maxLength: 500 }, is_default: { type: boolean } } }
+    Address: { type: object, required: [id, recipient, phone, region_code, detail, is_default, version], properties: { id: { type: string }, recipient: { type: string }, phone: { type: string, pattern: '^[+]861[3-9][0-9]{9}$' }, region_code: { type: string }, detail: { type: string }, is_default: { type: boolean }, version: { type: integer, minimum: 1 } } }
+    AddressResponse: { type: object, required: [data, request_id], properties: { data: { $ref: '#/components/schemas/Address' }, request_id: { type: string } } }
+    AddressListResponse: { type: object, required: [data, request_id], properties: { data: { type: object, required: [items, page, has_next], properties: { items: { type: array, items: { $ref: '#/components/schemas/Address' } }, page: { type: integer }, has_next: { type: boolean } } }, request_id: { type: string } } }
+    Deletion: { type: object, required: [id, status, blocking_reasons, next_action], properties: { id: { type: string }, status: { type: string, enum: [RECEIVED, PENDING_OBLIGATIONS, COMPLETED, REJECTED] }, blocking_reasons: { type: array, items: { type: string } }, next_action: { type: string }, updated_at: { type: string, format: date-time } } }
+    DeletionResponse: { type: object, required: [data, request_id], properties: { data: { $ref: '#/components/schemas/Deletion' }, request_id: { type: string } } }
+    Grant: { type: object, required: [id, code, resource_type, resource_id, active, version], properties: { id: { type: string }, code: { type: string }, resource_type: { type: string }, resource_id: { type: string }, active: { type: boolean }, version: { type: integer, minimum: 1 } } }
